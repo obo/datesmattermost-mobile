@@ -20,6 +20,9 @@ type Props = {
     showLoader?: boolean;
     testID?: string;
     text?: string;
+    emphasis?: 'primary' | 'secondary' | 'tertiary' | 'link';
+    showSeparator?: boolean;
+    withBottomInset?: boolean;
 }
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
@@ -40,21 +43,22 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
 });
 
 export const BUTTON_HEIGHT = 69;
+export const EXTRA_BUTTON_HEIGHT = 56; // a second button above the first one (without separator and bottom inset)
 
-function BottomSheetButton({disabled = false, onPress, icon, iconComponent, isIconOnTheRight, showLoader = false, testID, text}: Props) {
+function BottomSheetButton({disabled = false, onPress, icon, iconComponent, isIconOnTheRight, showLoader = false, testID, text, emphasis, showSeparator = true, withBottomInset = true}: Props) {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
     const {bottom} = useSafeAreaInsets();
 
     const bottomViewStyle = useMemo(() => {
         return {
-            paddingBottom: bottom,
+            paddingBottom: withBottomInset ? bottom : 0,
         };
     }, [bottom]);
 
     return (
         <View style={[styles.container, bottomViewStyle]}>
-            <View style={[styles.separator]}/>
+            {showSeparator && <View style={[styles.separator]}/>}
             <View style={styles.buttonContainer}>
                 <Button
                     onPress={onPress}
@@ -65,6 +69,7 @@ function BottomSheetButton({disabled = false, onPress, icon, iconComponent, isIc
                     testID={testID}
                     theme={theme}
                     size='lg'
+                    emphasis={emphasis}
                     disabled={disabled}
                     showLoader={showLoader}
                 />

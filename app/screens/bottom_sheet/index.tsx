@@ -17,7 +17,7 @@ import BottomSheetStore from '@store/bottom_sheet_store';
 import {hapticFeedback} from '@utils/general';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
-import BottomSheetButton, {BUTTON_HEIGHT} from './button';
+import BottomSheetButton, {BUTTON_HEIGHT, EXTRA_BUTTON_HEIGHT} from './button';
 import EmptyBottomSheetFooter from './footer';
 import {useBottomSheetStyle} from './hooks';
 
@@ -25,7 +25,7 @@ import type {AvailableScreens} from '@typings/screens/navigation';
 
 export {default as BottomSheetContent, TITLE_HEIGHT} from './content';
 
-export {BUTTON_HEIGHT, BottomSheetButton};
+export {BUTTON_HEIGHT, EXTRA_BUTTON_HEIGHT, BottomSheetButton};
 
 export type BottomSheetRef = {
     close: () => void;

@@ -14,7 +14,7 @@ import IntuneManager from '@managers/intune_manager';
 import NetworkManager from '@managers/network_manager';
 import WebsocketManager from '@managers/websocket_manager';
 import {getDeviceToken, getVoIPDeviceToken} from '@queries/app/global';
-import {getServerDisplayName} from '@queries/app/servers';
+import {getAllServers, getServerDisplayName} from '@queries/app/servers';
 import {getCurrentUserId} from '@queries/servers/system';
 import {getCurrentUser} from '@queries/servers/user';
 import EphemeralStore from '@store/ephemeral_store';
@@ -24,6 +24,7 @@ import {IntuneAccessDeniedError} from '@utils/intune_errors';
 import {logWarning, logError, logDebug} from '@utils/log';
 import {scheduleExpiredNotification} from '@utils/notification';
 import {canReceiveNotifications} from '@utils/push_proxy';
+import {getSavedLogin, removeSavedLogin, saveLogin} from '@utils/saved_logins';
 import {type SAMLChallenge} from '@utils/saml_challenge';
 import {getCSRFFromCookie} from '@utils/security';
 import {getServerUrlAfterRedirect} from '@utils/url';
@@ -82,6 +83,77 @@ export const addPushProxyVerificationStateFromLogin = async (serverUrl: string) 
         return {error};
     }
 };
+const reloginAttempts = new Map<string, number>();
+const RELOGIN_MIN_INTERVAL = 30 * 1000;
+
+/**
+ * Logs in again to the server with the login saved at the last successful login (see utils/saved_logins).
+ * Only the session is renewed (the local data stay). Never more than one attempt per server per 30 seconds,
+ * so a changed password cannot lock the account by repeated attempts.
+ * @returns true if the session of the server is valid again
+ */
+export const silentRelogin = async (serverUrl: string): Promise<boolean> => {
+    const last = reloginAttempts.get(serverUrl);
+    if (last && Date.now() - last < RELOGIN_MIN_INTERVAL) {
+        return false;
+    }
+    reloginAttempts.set(serverUrl, Date.now());
+
+    const saved = await getSavedLogin(serverUrl);
+    if (!saved) {
+        return false;
+    }
+
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const deviceToken = await getDeviceToken();
+        const voipDeviceToken = await getVoIPDeviceToken();
+        await client.login(saved.loginId, saved.password, undefined, deviceToken, voipDeviceToken, saved.ldapOnly);
+        const csrfToken = await getCSRFFromCookie(serverUrl);
+        client.setCSRFToken(csrfToken);
+        logDebug('silentRelogin: logged in again to', serverUrl);
+        return true;
+    } catch (error) {
+        logDebug('silentRelogin failed', serverUrl, getFullErrorMessage(error));
+        return false;
+    }
+};
+
+export type RefreshLoginResult = 'ok' | 'relogged' | 'failed';
+
+/**
+ * Refreshes the login of one server: an authenticated request (a server with "extend session length with activity"
+ * prolongs the session by it); if the server answers that the session has ended, a silent login with the saved login.
+ */
+export const refreshLogin = async (serverUrl: string): Promise<RefreshLoginResult> => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        await client.getMe();
+        return 'ok';
+    } catch (error) {
+        if (isErrorWithStatusCode(error) && error.status_code === HTTP_UNAUTHORIZED) {
+            reloginAttempts.delete(serverUrl);
+            return (await silentRelogin(serverUrl)) ? 'relogged' : 'failed';
+        }
+        logDebug('refreshLogin failed', serverUrl, getFullErrorMessage(error));
+        return 'failed';
+    }
+};
+
+/**
+ * Refreshes the login of all registered servers (see refreshLogin).
+ * @returns the display names of the servers by result
+ */
+export const refreshAllLogins = async () => {
+    const result: Record<RefreshLoginResult, string[]> = {ok: [], relogged: [], failed: []};
+    const servers = await getAllServers();
+    await Promise.all(servers.map(async (server) => {
+        const outcome = await refreshLogin(server.url);
+        result[outcome].push(server.displayName || server.url);
+    }));
+    return result;
+};
+
 export const forceLogoutIfNecessary = async (serverUrl: string, err: unknown) => {
     const database = DatabaseManager.serverDatabases[serverUrl]?.database;
     if (!database) {
@@ -91,6 +163,10 @@ export const forceLogoutIfNecessary = async (serverUrl: string, err: unknown) =>
     const currentUserId = await getCurrentUserId(database);
 
     if (isErrorWithStatusCode(err) && err.status_code === HTTP_UNAUTHORIZED && isErrorWithUrl(err) && err.url?.indexOf('/login') === -1 && currentUserId) {
+        // the server ended the session: log in again with the saved login before giving up
+        if (await silentRelogin(serverUrl)) {
+            return {error: null, logout: false};
+        }
         await logout(serverUrl, undefined, {skipServerLogout: true});
         return {error: null, logout: true};
     }
@@ -157,6 +233,7 @@ export const login = async (serverUrl: string, {ldapOnly = false, loginId, mfaTo
         });
         const csrfToken = await getCSRFFromCookie(serverUrl);
         client.setCSRFToken(csrfToken);
+        await saveLogin(serverUrl, {loginId, password, ldapOnly});
     } catch (error) {
         logDebug('error on login', getFullErrorMessage(error));
         return {error, failed: true};
@@ -241,6 +318,9 @@ export const logout = async (
     }
 
     WebsocketManager.getClient(serverUrl)?.close(true);
+    if (removeServer) {
+        await removeSavedLogin(serverUrl);
+    }
     if (!skipEvents) {
         DeviceEventEmitter.emit(Events.SERVER_LOGOUT, {serverUrl, removeServer});
     }

@@ -8,7 +8,7 @@ import {storeGlobal, storeOnboardingViewedValue} from '@actions/app/global';
 import {attachAuditEventErrorReason} from '@actions/local/ephemeral_mode/audit_queue';
 import {cancelAllSessionNotifications, terminateSession} from '@actions/local/session';
 import {flushAuditQueue} from '@actions/remote/ephemeral_mode';
-import {logout, scheduleSessionNotification} from '@actions/remote/session';
+import {logout, refreshAllLogins, scheduleSessionNotification} from '@actions/remote/session';
 import {Events, Launch} from '@constants';
 import {GLOBAL_IDENTIFIERS} from '@constants/database';
 import {getDefaultThemeByAppearance} from '@context/theme';
@@ -39,6 +39,7 @@ type LogoutCallbackArg = {
 
 export class SessionManagerSingleton {
     private previousAppState: AppStateStatus;
+    private lastLoginRefresh = 0;
     private scheduling = false;
     private terminatingSessionUrl = new Set<string>();
     private appStateChangeListener: NativeEventSubscription | undefined;
@@ -119,6 +120,13 @@ export class SessionManagerSingleton {
         switch (appState) {
             case 'active':
                 setTimeout(cancelAllSessionNotifications, 750);
+
+                // keep the sessions of all servers alive: a request prolongs a session on a server that extends it with activity,
+                // and a session that has ended is renewed with the saved login (at most every 6 hours)
+                if (Date.now() - this.lastLoginRefresh > 6 * 60 * 60 * 1000) {
+                    this.lastLoginRefresh = Date.now();
+                    refreshAllLogins();
+                }
                 break;
             case 'inactive':
                 this.scheduleAllSessionNotifications();

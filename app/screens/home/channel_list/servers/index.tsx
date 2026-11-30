@@ -13,7 +13,7 @@ import {subscribeAllServers} from '@database/subscription/servers';
 import {subscribeUnreadAndMentionsByServer, type UnreadObserverArgs} from '@database/subscription/unreads';
 import {useWindowDimensions} from '@hooks/device';
 import useDidMount from '@hooks/did_mount';
-import {BUTTON_HEIGHT, TITLE_HEIGHT} from '@screens/bottom_sheet';
+import {BUTTON_HEIGHT, EXTRA_BUTTON_HEIGHT, TITLE_HEIGHT} from '@screens/bottom_sheet';
 import {bottomSheet} from '@screens/navigation';
 import {bottomSheetSnapPoint} from '@utils/helpers';
 import {sortServersByDisplayName} from '@utils/server';
@@ -132,7 +132,7 @@ const Servers = React.forwardRef<ServersRef, Props>(({
             const maxScreenHeight = Math.ceil(0.6 * dimensions.height);
             const maxSnapPoint = Math.min(
                 maxScreenHeight,
-                bottomSheetSnapPoint(registeredServers.current.length, SERVER_ITEM_HEIGHT) + TITLE_HEIGHT + BUTTON_HEIGHT + insets.bottom +
+                bottomSheetSnapPoint(registeredServers.current.length, SERVER_ITEM_HEIGHT) + TITLE_HEIGHT + BUTTON_HEIGHT + EXTRA_BUTTON_HEIGHT + insets.bottom +
                     (registeredServers.current.filter((s: ServersModel) => s.lastActiveAt).length * PUSH_ALERT_TEXT_HEIGHT),
             );
 

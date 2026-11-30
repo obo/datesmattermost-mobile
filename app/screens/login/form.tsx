@@ -21,6 +21,8 @@ import {logError} from '@utils/log';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {tryOpenURL} from '@utils/url';
 
+import SameAsMenu from './same_as_menu';
+
 import type {LaunchProps} from '@typings/launch';
 
 interface LoginProps extends LaunchProps {
@@ -373,6 +375,11 @@ const LoginForm = ({
                 theme={theme}
                 value={loginId}
             />
+            <SameAsMenu
+                what='username'
+                theme={theme}
+                onSelect={(selected) => onLoginChange(selected.loginId)}
+            />
             {showPasswordInput && (
                 <>
                     <FloatingTextInput
@@ -394,6 +401,11 @@ const LoginForm = ({
                         value={password}
                         endAdornment={endAdornment}
                         autoFocus={magicLinkEnabled}
+                    />
+                    <SameAsMenu
+                        what='password'
+                        theme={theme}
+                        onSelect={(selected) => onPasswordChange(selected.password)}
                     />
 
                     {(emailEnabled || usernameEnabled) && config.PasswordEnableForgotLink !== 'false' && (
