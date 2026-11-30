@@ -153,6 +153,7 @@ const Header = (props: HeaderProps) => {
                     <FormattedTime
                         timezone={getUserTimezone(currentUser)}
                         isMilitaryTime={postConfig.isMilitaryTime}
+                        alwaysShowDate={true}
                         value={post.createAt}
                         style={style.time}
                         testID='post_header.date_time'

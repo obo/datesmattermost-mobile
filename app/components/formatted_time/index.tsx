@@ -7,19 +7,22 @@ import {useIntl} from 'react-intl';
 import {Text, type TextProps} from 'react-native';
 
 import {getLocaleFromLanguage} from '@i18n';
-import {getFormattedTime} from '@utils/time';
+import {getFormattedDateTime, getFormattedTime} from '@utils/time';
 
 type FormattedTimeProps = TextProps & {
     isMilitaryTime: boolean;
     timezone: UserTimezone | string;
     value: number | string | Date;
+
+    // show the date as well ("today 07:13", "Jan 3, 18:44", "2025 Jun 17, 09:34"), always in 24 hour format
+    alwaysShowDate?: boolean;
 }
 
-const FormattedTime = ({isMilitaryTime, timezone, value, ...props}: FormattedTimeProps) => {
+const FormattedTime = ({isMilitaryTime, timezone, value, alwaysShowDate, ...props}: FormattedTimeProps) => {
     const {locale} = useIntl();
     moment.locale(getLocaleFromLanguage(locale).toLowerCase());
 
-    const formattedTime = getFormattedTime(isMilitaryTime, timezone, value);
+    const formattedTime = alwaysShowDate ? getFormattedDateTime(timezone, value) : getFormattedTime(isMilitaryTime, timezone, value);
 
     return (
         <Text {...props}>
