@@ -70,6 +70,7 @@ const SETTINGS_ADVANCED = 'settings_advanced';
 const SETTINGS_DISPLAY = 'settings_display';
 const SETTINGS_DISPLAY_CLOCK = 'settings_display_clock';
 const SETTINGS_DISPLAY_CRT = 'settings_display_crt';
+const SETTINGS_DISPLAY_SPACE = 'settings_display_space';
 const SETTINGS_DISPLAY_THEME = 'settings_display_theme';
 const SETTINGS_DISPLAY_TIMEZONE = 'settings_display_timezone';
 const SETTINGS_DISPLAY_TIMEZONE_SELECT = 'settings_display_timezone_select';
@@ -157,6 +158,7 @@ export default {
     SETTINGS_DISPLAY,
     SETTINGS_DISPLAY_CLOCK,
     SETTINGS_DISPLAY_CRT,
+    SETTINGS_DISPLAY_SPACE,
     SETTINGS_DISPLAY_THEME,
     SETTINGS_DISPLAY_TIMEZONE,
     SETTINGS_DISPLAY_TIMEZONE_SELECT,

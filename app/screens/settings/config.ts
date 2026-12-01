@@ -77,6 +77,10 @@ const messages = defineMessages({
         defaultMessage: 'Collapsed Reply Threads',
         id: 'mobile.display_settings.crt',
     },
+    space: {
+        defaultMessage: 'Space',
+        id: 'mobile.display_settings.space',
+    },
     theme: {
         defaultMessage: 'Theme',
         id: 'mobile.display_settings.theme',
@@ -172,6 +176,12 @@ export const DisplayOptionConfig: Record<string, SettingConfigDetails> = {
         id: messages.crt.id,
         icon: 'message-text-outline',
         testID: messages.crt.id,
+    },
+    space: {
+        defaultMessage: messages.space.defaultMessage,
+        id: messages.space.id,
+        icon: 'layers-outline',
+        testID: messages.space.id,
     },
     theme: {
         defaultMessage: messages.theme.defaultMessage,

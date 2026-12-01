@@ -12,6 +12,8 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import useUserTimezoneProps from '@hooks/user_timezone';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateBack, navigateToSettingsScreen} from '@screens/navigation';
+import {spaceMessages} from '@screens/settings/display_space/display_space';
+import {useSpaceMode} from '@utils/space';
 
 import type UserModel from '@typings/database/models/servers/user';
 
@@ -61,6 +63,7 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
     const theme = useTheme();
 
     const timezone = useUserTimezoneProps(currentUser);
+    const spaceMode = useSpaceMode();
 
     const goToThemeSettings = usePreventDoubleTap(useCallback(() => {
         navigateToSettingsScreen(Screens.SETTINGS_DISPLAY_THEME);
@@ -76,6 +79,10 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
 
     const goToCRTSettings = usePreventDoubleTap(useCallback(() => {
         navigateToSettingsScreen(Screens.SETTINGS_DISPLAY_CRT);
+    }, []));
+
+    const goToSpaceSettings = usePreventDoubleTap(useCallback(() => {
+        navigateToSettingsScreen(Screens.SETTINGS_DISPLAY_SPACE);
     }, []));
 
     useAndroidHardwareBackHandler(Screens.SETTINGS_DISPLAY, navigateBack);
@@ -101,6 +108,12 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
                 onPress={goToTimezoneSettings}
                 info={intl.formatMessage(timezone.useAutomaticTimezone ? TIMEZONE_FORMAT[0] : TIMEZONE_FORMAT[1])}
                 testID='display_settings.timezone.option'
+            />
+            <SettingItem
+                optionName='space'
+                onPress={goToSpaceSettings}
+                info={intl.formatMessage(spaceMessages[spaceMode])}
+                testID='display_settings.space.option'
             />
             {isCRTSwitchEnabled && (
                 <SettingItem
