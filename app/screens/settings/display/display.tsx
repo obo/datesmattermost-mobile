@@ -13,6 +13,7 @@ import useUserTimezoneProps from '@hooks/user_timezone';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateBack, navigateToSettingsScreen} from '@screens/navigation';
 import {spaceMessages} from '@screens/settings/display_space/display_space';
+import {saveCollapseNotifications, useCollapseNotifications} from '@utils/collapse_notifications';
 import {useSpaceMode} from '@utils/space';
 
 import type UserModel from '@typings/database/models/servers/user';
@@ -64,6 +65,10 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
 
     const timezone = useUserTimezoneProps(currentUser);
     const spaceMode = useSpaceMode();
+    const collapseNotifications = useCollapseNotifications();
+    const toggleCollapse = useCallback((value: boolean | string) => {
+        saveCollapseNotifications(value === true);
+    }, []);
 
     const goToThemeSettings = usePreventDoubleTap(useCallback(() => {
         navigateToSettingsScreen(Screens.SETTINGS_DISPLAY_THEME);
@@ -114,6 +119,14 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
                 onPress={goToSpaceSettings}
                 info={intl.formatMessage(spaceMessages[spaceMode])}
                 testID='display_settings.space.option'
+            />
+            <SettingItem
+                optionName='collapseNotifications'
+                onPress={() => toggleCollapse(!collapseNotifications)}
+                type='toggle'
+                action={toggleCollapse}
+                selected={collapseNotifications}
+                testID='display_settings.collapse_notifications.option'
             />
             {isCRTSwitchEnabled && (
                 <SettingItem

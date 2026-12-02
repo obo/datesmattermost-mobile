@@ -1,5 +1,6 @@
 package com.mattermost.rnbeta
 
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Bundle
@@ -20,6 +21,8 @@ import com.wix.reactnativenotifications.core.notification.PushNotification
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+
+private const val COLLAPSE_PREFIX = "collapse-server:"
 
 class CustomPushNotification(
         context: Context,
@@ -95,6 +98,7 @@ class CustomPushNotification(
         mNotificationProps?.let {
             digestNotification()
             NotificationHelper.clearChannelOrThreadNotifications(mContext, it.asBundle())
+            removeOrphanedServerSummaries()
         }
     }
 
@@ -130,7 +134,10 @@ class CustomPushNotification(
                     buildNotification(notificationId, false)
                 }
             }
-            CustomPushNotificationHelper.PUSH_TYPE_CLEAR -> NotificationHelper.clearChannelOrThreadNotifications(mContext, bundle)
+            CustomPushNotificationHelper.PUSH_TYPE_CLEAR -> {
+                NotificationHelper.clearChannelOrThreadNotifications(mContext, bundle)
+                removeOrphanedServerSummaries()
+            }
         }
 
         if (isReactInit) {
@@ -138,7 +145,49 @@ class CustomPushNotification(
         }
     }
 
+    /** Settings > Display > Collapse Notifications (row `collapseNotifications` of the app database table Global, written by the JS side) */
+    private fun collapseNotificationsEnabled(): Boolean {
+        try {
+            DatabaseHelper.instance?.defaultDatabase?.rawQuery("SELECT value FROM Global WHERE id = 'collapseNotifications'")?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    return cursor.getString(0)?.trim('"', ' ') == "true"
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return false
+    }
+
+    /** a group summary whose notifications are all gone (read, dismissed) is removed, so no empty server entry stays behind */
+    private fun removeOrphanedServerSummaries() {
+        try {
+            val manager = mContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val active = manager.activeNotifications.filter { it.notification.group?.startsWith(COLLAPSE_PREFIX) == true }
+            for ((_, members) in active.groupBy { it.notification.group }) {
+                if (members.all { it.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY != 0 }) {
+                    members.forEach { manager.cancel(it.tag, it.id) }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
     private fun buildNotification(notificationId: Int, createSummary: Boolean) {
+        val serverUrl = mNotificationProps.asBundle().getString("server_url")
+        if (!serverUrl.isNullOrEmpty() && collapseNotificationsEnabled()) {
+            // all notifications of one server in ONE group: the shade shows a single (expandable) entry per server, whose summary is always the latest message
+            val groupKey = COLLAPSE_PREFIX + serverUrl
+            val bundle = mNotificationProps.asBundle()
+            bundle.putString("collapse_group", groupKey)
+            mNotificationProps = createProps(bundle)
+            val intent = NotificationIntentAdapter.createPendingNotificationIntent(mContext, mNotificationProps)
+            val message = buildNotification(intent)
+            super.postNotification(getNotificationSummaryBuilder(intent).build(), groupKey.hashCode())
+            super.postNotification(message, notificationId)
+            return
+        }
         val pendingIntent = NotificationIntentAdapter.createPendingNotificationIntent(mContext, mNotificationProps)
         val notification = buildNotification(pendingIntent)
         if (createSummary) {

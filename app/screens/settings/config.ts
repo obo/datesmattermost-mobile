@@ -81,6 +81,10 @@ const messages = defineMessages({
         defaultMessage: 'Space',
         id: 'mobile.display_settings.space',
     },
+    collapseNotifications: {
+        defaultMessage: 'Collapse Notifications',
+        id: 'mobile.display_settings.collapse_notifications',
+    },
     theme: {
         defaultMessage: 'Theme',
         id: 'mobile.display_settings.theme',
@@ -176,6 +180,12 @@ export const DisplayOptionConfig: Record<string, SettingConfigDetails> = {
         id: messages.crt.id,
         icon: 'message-text-outline',
         testID: messages.crt.id,
+    },
+    collapseNotifications: {
+        defaultMessage: messages.collapseNotifications.defaultMessage,
+        id: messages.collapseNotifications.id,
+        icon: 'bell-outline',
+        testID: messages.collapseNotifications.id,
     },
     space: {
         defaultMessage: messages.space.defaultMessage,

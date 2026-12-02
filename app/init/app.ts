@@ -19,6 +19,7 @@ import WebsocketManager from '@managers/websocket_manager';
 import {getAllServers, queryAllActiveServers} from '@queries/app/servers';
 import EphemeralStore from '@store/ephemeral_store';
 import {NavigationStore} from '@store/navigation_store';
+import {loadCollapseNotifications} from '@utils/collapse_notifications';
 import {loadSpaceMode} from '@utils/space';
 
 // Controls whether the main initialization (database, etc...) is done, either on app launch
@@ -46,6 +47,7 @@ export async function initialize() {
         try {
             await DatabaseManager.initAppDatabase();
             await loadSpaceMode();
+            await loadCollapseNotifications();
 
             // Keystore entries with no matching active DB row are skipped (accepted vs listing every service).
             const activeUrls = (await queryAllActiveServers()?.fetch() ?? []).map((s) => s.url);

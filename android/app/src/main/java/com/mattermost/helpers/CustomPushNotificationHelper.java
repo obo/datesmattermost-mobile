@@ -198,6 +198,10 @@ public class CustomPushNotificationHelper {
 
         boolean is_crt_enabled = bundle.containsKey("is_crt_enabled") && Objects.equals(bundle.getString("is_crt_enabled"), "true");
         String groupId = is_crt_enabled && !android.text.TextUtils.isEmpty(rootId) ? rootId : channelId;
+        String collapseGroup = bundle.getString("collapse_group");     // Settings > Display > Collapse Notifications: one group (= one entry) per server
+        if (!android.text.TextUtils.isEmpty(collapseGroup)) {
+            groupId = collapseGroup;
+        }
 
         addNotificationExtras(notification, bundle);
         setNotificationIcons(context, notification, bundle);
