@@ -17,7 +17,6 @@ export default function useTransformerPanGesture(enabled: boolean) {
         offset,
         translation,
         scale,
-        maybeRunOnEnd,
         panVelocity,
     } = useTransformerSharedValues();
     const panOffset = vec.useSharedVector(0, 0);
@@ -55,11 +54,12 @@ export default function useTransformerPanGesture(enabled: boolean) {
             if (!shouldHandleEvent()) {
                 return;
             }
+
+            // The zoomed image stays exactly where the finger left it: no snapping back to the image boundary, no vertical re-centering, no decay
+            // (maybeRunOnEnd() used to spring the offset to a boundary computed from the canvas, which made the image jump when the finger was lifted).
             vec.set(offset, vec.add(offset, translation));
             vec.set(translation, 0);
             vec.set(panOffset, 0);
-
-            maybeRunOnEnd();
 
             vec.set(panVelocity, vec.create(evt.velocityX, evt.velocityY));
         });
