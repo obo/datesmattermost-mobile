@@ -85,6 +85,10 @@ const messages = defineMessages({
         defaultMessage: 'Collapse Notifications',
         id: 'mobile.display_settings.collapse_notifications',
     },
+    teamsInServers: {
+        defaultMessage: 'Show teams only in servers',
+        id: 'mobile.display_settings.teams_in_servers',
+    },
     theme: {
         defaultMessage: 'Theme',
         id: 'mobile.display_settings.theme',
@@ -180,6 +184,12 @@ export const DisplayOptionConfig: Record<string, SettingConfigDetails> = {
         id: messages.crt.id,
         icon: 'message-text-outline',
         testID: messages.crt.id,
+    },
+    teamsInServers: {
+        defaultMessage: messages.teamsInServers.defaultMessage,
+        id: messages.teamsInServers.id,
+        icon: 'server-variant',
+        testID: messages.teamsInServers.id,
     },
     collapseNotifications: {
         defaultMessage: messages.collapseNotifications.defaultMessage,

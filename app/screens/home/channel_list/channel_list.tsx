@@ -27,6 +27,7 @@ import {NavigationStore, useCurrentScreen} from '@store/navigation_store';
 import {isMainActivity} from '@utils/helpers';
 import {tryRunAppReview} from '@utils/reviews';
 import {addSentryContext} from '@utils/sentry';
+import {useTeamsInServers} from '@utils/teams_in_servers';
 
 import AdditionalTabletView from './additional_tablet_view';
 import CategoriesList from './categories_list';
@@ -76,6 +77,8 @@ const ChannelListScreen = (props: ChannelProps) => {
     const intl = useIntl();
 
     const isTablet = useIsTablet();
+    const teamsInServers = useTeamsInServers(); // Settings > Display > Show teams only in servers: no team sidebar, the teams are in the servers list
+    const showTeamSidebar = props.hasMoreThanOneTeam && !teamsInServers;
     const route = useRoute();
     const isFocused = useIsFocused();
     const navigation = useNavigation();
@@ -210,12 +213,12 @@ const ChannelListScreen = (props: ChannelProps) => {
                 >
                     <TeamSidebar
                         iconPad={canAddOtherServers}
-                        hasMoreThanOneTeam={props.hasMoreThanOneTeam}
+                        hasMoreThanOneTeam={showTeamSidebar}
                     />
                     <CategoriesList
-                        iconPad={canAddOtherServers && !props.hasMoreThanOneTeam}
+                        iconPad={canAddOtherServers && !showTeamSidebar}
                         isCRTEnabled={props.isCRTEnabled}
-                        moreThanOneTeam={props.hasMoreThanOneTeam}
+                        moreThanOneTeam={showTeamSidebar}
                         hasChannels={props.hasChannels}
                     />
                     {isTablet && props.hasChannels &&

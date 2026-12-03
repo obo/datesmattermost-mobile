@@ -13,8 +13,10 @@ import {TutorialProvider} from '@context/tutorial';
 import {BUTTON_HEIGHT} from '@screens/bottom_sheet';
 import BottomSheetContent from '@screens/bottom_sheet/content';
 import {addNewServer} from '@utils/server';
+import {useTeamsInServers} from '@utils/teams_in_servers';
 
 import ServerItem from './server_item';
+import ServerTeams from './server_teams';
 
 import type ServersModel from '@typings/database/models/app/servers';
 
@@ -40,20 +42,33 @@ const ServerList = ({servers}: Props) => {
     const serverUrl = useServerUrl();
     const theme = useTheme();
     const {bottom} = useSafeAreaInsets();
+    const teamsInServers = useTeamsInServers();
 
     const onAddServer = useCallback(async () => {
         addNewServer(theme);
     }, [theme]);
 
     const renderServer = useCallback(({item: t, index}: ListRenderItemInfo<ServersModel>) => {
-        return (
+        const row = (
             <ServerItem
                 highlight={index === 0}
                 isActive={t.url === serverUrl}
                 server={t}
             />
         );
-    }, [serverUrl]);
+        if (!teamsInServers || !t.lastActiveAt) {
+            return row;
+        }
+        return (
+            <View>
+                {row}
+                <ServerTeams
+                    serverUrl={t.url}
+                    isActiveServer={t.url === serverUrl}
+                />
+            </View>
+        );
+    }, [serverUrl, teamsInServers]);
 
     const BottomSheetScrollableCreator = useBottomSheetScrollableCreator();
 
@@ -67,7 +82,7 @@ const ServerList = ({servers}: Props) => {
             showButton={false}
             showTitle={true}
             testID='server_list'
-            title={intl.formatMessage({id: 'your.servers', defaultMessage: 'Your servers'})}
+            title={teamsInServers ? intl.formatMessage({id: 'your.servers_and_teams', defaultMessage: 'Servers and Teams'}) : intl.formatMessage({id: 'your.servers', defaultMessage: 'Your servers'})}
         >
             <TutorialProvider>
                 <View style={styles.container}>

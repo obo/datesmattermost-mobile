@@ -15,6 +15,7 @@ import {navigateBack, navigateToSettingsScreen} from '@screens/navigation';
 import {spaceMessages} from '@screens/settings/display_space/display_space';
 import {saveCollapseNotifications, useCollapseNotifications} from '@utils/collapse_notifications';
 import {useSpaceMode} from '@utils/space';
+import {saveTeamsInServers, useTeamsInServers} from '@utils/teams_in_servers';
 
 import type UserModel from '@typings/database/models/servers/user';
 
@@ -66,6 +67,10 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
     const timezone = useUserTimezoneProps(currentUser);
     const spaceMode = useSpaceMode();
     const collapseNotifications = useCollapseNotifications();
+    const teamsInServers = useTeamsInServers();
+    const toggleTeamsInServers = useCallback((value: boolean | string) => {
+        saveTeamsInServers(value === true);
+    }, []);
     const toggleCollapse = useCallback((value: boolean | string) => {
         saveCollapseNotifications(value === true);
     }, []);
@@ -119,6 +124,14 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
                 onPress={goToSpaceSettings}
                 info={intl.formatMessage(spaceMessages[spaceMode])}
                 testID='display_settings.space.option'
+            />
+            <SettingItem
+                optionName='teamsInServers'
+                onPress={() => toggleTeamsInServers(!teamsInServers)}
+                type='toggle'
+                action={toggleTeamsInServers}
+                selected={teamsInServers}
+                testID='display_settings.teams_in_servers.option'
             />
             <SettingItem
                 optionName='collapseNotifications'

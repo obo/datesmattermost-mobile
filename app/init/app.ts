@@ -21,6 +21,7 @@ import EphemeralStore from '@store/ephemeral_store';
 import {NavigationStore} from '@store/navigation_store';
 import {loadCollapseNotifications} from '@utils/collapse_notifications';
 import {loadSpaceMode} from '@utils/space';
+import {loadTeamsInServers} from '@utils/teams_in_servers';
 
 // Controls whether the main initialization (database, etc...) is done, either on app launch
 // or on the Share Extension, for example.
@@ -48,6 +49,7 @@ export async function initialize() {
             await DatabaseManager.initAppDatabase();
             await loadSpaceMode();
             await loadCollapseNotifications();
+            await loadTeamsInServers();
 
             // Keystore entries with no matching active DB row are skipped (accepted vs listing every service).
             const activeUrls = (await queryAllActiveServers()?.fetch() ?? []).map((s) => s.url);

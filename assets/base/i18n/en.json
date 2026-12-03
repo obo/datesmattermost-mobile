@@ -912,6 +912,7 @@
   "mobile.display_settings.clockDisplay": "Clock Display",
   "mobile.display_settings.crt": "Collapsed Reply Threads",
   "mobile.display_settings.space": "Space",
+  "mobile.display_settings.teams_in_servers": "Show teams only in servers",
   "mobile.display_settings.theme": "Theme",
   "mobile.display_settings.timezone": "Timezone",
   "mobile.document_preview.failed_description": "An error occurred while opening the document. Please make sure you have a {fileType} viewer installed and try again.\n",
@@ -1893,5 +1894,6 @@
   "video.failed_description": "An error occurred while trying to play the video.",
   "video.normal": "Normal",
   "video.playback_speed": "Playback Speed",
-  "your.servers": "Your servers"
+  "your.servers": "Your servers",
+  "your.servers_and_teams": "Servers and Teams"
 }
