@@ -11,7 +11,7 @@ import {isChannelMentions} from '@components/markdown/channel_mention/channel_me
 import {Screens} from '@constants';
 import {usePostConfig} from '@context/post_config';
 import {useShowMoreAnimatedStyle} from '@hooks/show_more';
-import {getPostTranslatedMessage, getPostTranslation, isFromBot, isFromPlugin, isFromWebhook, isPostEphemeral} from '@utils/post';
+import {getPostTranslatedMessage, getPostTranslation, isFromBot, isFromPlugin, isFromWebhook, isPostEphemeral, isPostFailed} from '@utils/post';
 import {makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
@@ -118,6 +118,9 @@ const Message = ({
 
     const translation = getPostTranslation(post, intl.locale);
     let message = post.message;
+    if (post.pendingPostId && post.pendingPostId === post.id && !isPostFailed(post)) {
+        message = `(waiting to send) ${message}`; // not on the server yet (offline / slow network): say so, in the list too
+    }
     if (isChannelAutotranslated && post.type === '' && translation?.state === 'ready') {
         message = getPostTranslatedMessage(post.message, translation);
     }

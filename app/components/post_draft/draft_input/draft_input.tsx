@@ -21,6 +21,7 @@ import {useCurrentScreen} from '@store/navigation_store';
 import {persistentNotificationsConfirmation} from '@utils/post';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
+import PendingSends from '../pending_sends';
 import PostInput from '../post_input';
 import QuickActions from '../quick_actions';
 import SendAction from '../send_button';
@@ -225,6 +226,10 @@ function DraftInput({
     return (
         <>
             <RewritingIndicator/>
+            <PendingSends
+                channelId={channelId}
+                rootId={rootId}
+            />
             <Typing
                 channelId={channelId}
                 rootId={rootId}
