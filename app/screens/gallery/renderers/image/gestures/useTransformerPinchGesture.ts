@@ -4,7 +4,7 @@
 import {Gesture, type GestureUpdateEvent, type PinchGestureHandlerEventPayload} from 'react-native-gesture-handler';
 import {cancelAnimation, useSharedValue, withTiming} from 'react-native-reanimated';
 
-import {MAX_SCALE, MIN_SCALE, OVER_SCALE} from '@constants/gallery';
+import {MAX_SCALE, MIN_SCALE} from '@constants/gallery';
 import {transformerTimingConfig} from '@screens/gallery/animation_config/timing';
 import {clamp} from '@utils/gallery';
 import * as vec from '@utils/gallery/vectors';
@@ -22,7 +22,7 @@ export default function useTransformerPinchGesture(enabled: boolean) {
         scale,
         scaleOffset,
         scaleTranslation,
-        maybeRunOnEnd,
+        limitOffsetToScreen,
         resetSharedState,
     } = useTransformerSharedValues();
 
@@ -77,8 +77,8 @@ export default function useTransformerPinchGesture(enabled: boolean) {
             }
 
             // Calculate the next scale value, clamped to allowed min/max
-            pinchNextScale.value = clamp(evt.scale * scaleOffset.value, MIN_SCALE, MAX_SCALE + OVER_SCALE);
-            if (pinchNextScale.value > MIN_SCALE && pinchNextScale.value < MAX_SCALE + OVER_SCALE) {
+            pinchNextScale.value = clamp(evt.scale * scaleOffset.value, MIN_SCALE, MAX_SCALE); // no over-scale: nothing springs back at the end
+            if (pinchNextScale.value > MIN_SCALE && pinchNextScale.value < MAX_SCALE) {
                 pinchGestureScale.value = evt.scale;
             }
 
@@ -101,19 +101,11 @@ export default function useTransformerPinchGesture(enabled: boolean) {
                 vec.set(offset, 0);
                 vec.set(scaleTranslation, 0);
                 resetSharedState(true);
-            } else if (scaleOffset.value > MAX_SCALE) {
-                // If the scale is too large, clamp it to the max allowed
-                scaleOffset.value = MAX_SCALE;
-                scale.value = withTiming(MAX_SCALE, transformerTimingConfig);
-                vec.set(offset, vec.add(offset, scaleTranslation));
-                vec.set(scaleTranslation, 0);
             } else {
-                // Otherwise, just apply the translation and clear it
-                vec.set(offset, vec.add(offset, scaleTranslation));
+                // Zoomed in: the image stays exactly where the pinch left it (only a piece of it is always kept on the screen, without animation)
+                const settled = limitOffsetToScreen(offset.x.value + scaleTranslation.x.value, offset.y.value + scaleTranslation.y.value, scale.value);
+                vec.set(offset, settled);
                 vec.set(scaleTranslation, 0);
             }
-
-            // Run the logic to "settle" the image in a natural way (e.g., spring back if needed)
-            maybeRunOnEnd();
         });
 }

@@ -27,6 +27,9 @@ export type TransformerSharedValues = {
     targetHeight: number;
 };
 
+// how much of a zoomed image must always stay on the screen (pixels)
+const MIN_VISIBLE = 96;
+
 const TransformerContext = React.createContext<TransformerSharedValues | null>(null);
 
 export const TransfrormerProvider: React.FC<{sharedValues: TransformerSharedValues; children: React.ReactNode}> = ({children, sharedValues}) => {
@@ -255,6 +258,20 @@ export const useTransformerSharedValues = () => {
         }
     }
 
+    // The zoomed image may be dragged anywhere as long as a piece of it stays on the screen: this returns the offset moved (instantly, without any
+    // animation) to the nearest position where at least MIN_VISIBLE pixels (or the whole image, when it is smaller) are still inside the canvas.
+    function limitOffsetToScreen(x: number, y: number, atScale: number) {
+        'worklet';
+
+        const w = image.x * atScale;
+        const h = image.y * atScale;
+        const visX = Math.min(MIN_VISIBLE, w, canvas.x / 2);
+        const visY = Math.min(MIN_VISIBLE, h, canvas.y / 2);
+        const limitX = Math.max(0, ((canvas.x / 2) + (w / 2)) - visX);
+        const limitY = Math.max(0, ((canvas.y / 2) + (h / 2)) - visY);
+        return vec.create(clamp(x, -limitX, limitX), clamp(y, -limitY, limitY));
+    }
+
     // Resets all shared values to their initial state, optionally with animation
     function resetSharedState(animated?: boolean) {
         'worklet';
@@ -278,6 +295,7 @@ export const useTransformerSharedValues = () => {
     return {
         ...context,
         handleScaleTo,
+        limitOffsetToScreen,
         maybeRunOnEnd,
         resetSharedState,
     };

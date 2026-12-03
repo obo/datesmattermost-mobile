@@ -17,6 +17,7 @@ export default function useTransformerPanGesture(enabled: boolean) {
         offset,
         translation,
         scale,
+        limitOffsetToScreen,
         panVelocity,
     } = useTransformerSharedValues();
     const panOffset = vec.useSharedVector(0, 0);
@@ -47,8 +48,11 @@ export default function useTransformerPanGesture(enabled: boolean) {
 
             // Apply calculated translation with offset correction
             const nextTranslate = vec.add(pan, vec.invert(panOffset));
-            translation.x.value = nextTranslate.x;
-            translation.y.value = nextTranslate.y;
+
+            // the image follows the finger anywhere, but a piece of it always stays on the screen (it simply stops there: nothing snaps when the finger is lifted)
+            const wanted = limitOffsetToScreen(offset.x.value + nextTranslate.x, offset.y.value + nextTranslate.y, scale.value);
+            translation.x.value = wanted.x - offset.x.value;
+            translation.y.value = wanted.y - offset.y.value;
         }).
         onEnd((evt) => {
             if (!shouldHandleEvent()) {
